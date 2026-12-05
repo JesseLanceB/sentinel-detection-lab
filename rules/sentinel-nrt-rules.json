@@ -1,0 +1,208 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "workspace": {
+            "type": "String"
+        }
+    },
+    "resources": [
+        {
+            "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/6c100f2c-b08d-428b-9b99-341cd125a4b8')]",
+            "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/6c100f2c-b08d-428b-9b99-341cd125a4b8')]",
+            "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+            "kind": "NRT",
+            "apiVersion": "2023-12-01-preview",
+            "properties": {
+                "displayName": "(NRT) Diagnostic setting deleted (T1562.008)",
+                "description": "Alerts when an Azure diagnostic setting is deleted, or someone tries and fails. Attackers delete these to stop logs reaching the SIEM before acting (T1562.008). Source: AzureActivity. NRT rule: evaluates events by arrival time.",
+                "severity": "High",
+                "enabled": true,
+                "query": "AzureActivity\r\n| where OperationNameValue =~ \"MICROSOFT.INSIGHTS/DIAGNOSTICSETTINGS/DELETE\"\r\n| where ActivityStatusValue in (\"Success\", \"Failure\")\r\n| extend SettingName = extract(@\"(?i)diagnosticsettings/([^/]+)$\", 1, _ResourceId)\r\n| project TimeGenerated, ActivityStatusValue, SettingName,\r\n    Caller, CallerIpAddress, ResourceGroup, _ResourceId",
+                "suppressionDuration": "PT5H",
+                "suppressionEnabled": false,
+                "tactics": [
+                    "DefenseEvasion"
+                ],
+                "techniques": [
+                    "T1562"
+                ],
+                "subTechniques": [
+                    "T1562.008"
+                ],
+                "alertRuleTemplateName": null,
+                "incidentConfiguration": {
+                    "createIncident": true,
+                    "groupingConfiguration": {
+                        "enabled": false,
+                        "reopenClosedIncident": false,
+                        "lookbackDuration": "PT5H",
+                        "matchingMethod": "AllEntities",
+                        "groupByEntities": [],
+                        "groupByAlertDetails": [],
+                        "groupByCustomDetails": []
+                    }
+                },
+                "eventGroupingSettings": {
+                    "aggregationKind": "AlertPerResult"
+                },
+                "alertDetailsOverride": null,
+                "customDetails": null,
+                "entityMappings": [
+                    {
+                        "entityType": "Account",
+                        "fieldMappings": [
+                            {
+                                "identifier": "FullName",
+                                "columnName": "Caller"
+                            }
+                        ]
+                    },
+                    {
+                        "entityType": "IP",
+                        "fieldMappings": [
+                            {
+                                "identifier": "Address",
+                                "columnName": "CallerIpAddress"
+                            }
+                        ]
+                    },
+                    {
+                        "entityType": "AzureResource",
+                        "fieldMappings": [
+                            {
+                                "identifier": "ResourceId",
+                                "columnName": "_ResourceId"
+                            }
+                        ]
+                    }
+                ],
+                "sentinelEntitiesMappings": null,
+                "templateVersion": null
+            }
+        },
+        {
+            "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/3a328391-2f35-44c4-ab7d-8fb56fd9fd75')]",
+            "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/3a328391-2f35-44c4-ab7d-8fb56fd9fd75')]",
+            "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+            "kind": "NRT",
+            "apiVersion": "2023-12-01-preview",
+            "properties": {
+                "displayName": "(NRT) Renamed system binary executed (T1036.003)",
+                "description": "Alerts when a commonly abused Windows binary runs under a different name than its built-in OriginalFileName, or when lsass.exe runs outside System32. Sysmon Event 1. NRT rule: evaluates events by arrival time, so each event is checked once.",
+                "severity": "Medium",
+                "enabled": true,
+                "query": "WindowsEvent\r\n| where EventID == 1\r\n| extend Image = tostring(EventData.Image),\r\n    OriginalFileName = tostring(EventData.OriginalFileName),\r\n    ParentImage = tostring(EventData.ParentImage),\r\n    CommandLine = tostring(EventData.CommandLine)\r\n| extend ImageName = tolower(extract(@\"([^\\\\]+)$\", 1, Image))\r\n| extend ImageBase = trim_end(@\"\\.exe\", ImageName),\r\n    OrigBase = trim_end(@\"\\.exe\", tolower(OriginalFileName))\r\n| where (OrigBase in (\"cmd\",\"powershell\",\"rundll32\",\"mshta\",\"wscript\",\"cscript\",\"certutil\")\r\n        and ImageBase != OrigBase)\r\n    or (ImageName == \"lsass.exe\"\r\n        and not(Image startswith @\"C:\\Windows\\System32\\\"))\r\n| project TimeGenerated, Computer, Image, OriginalFileName, ParentImage, CommandLine",
+                "suppressionDuration": "PT5H",
+                "suppressionEnabled": false,
+                "tactics": [
+                    "DefenseEvasion"
+                ],
+                "techniques": [
+                    "T1036"
+                ],
+                "subTechniques": [
+                    "T1036.003"
+                ],
+                "alertRuleTemplateName": null,
+                "incidentConfiguration": {
+                    "createIncident": true,
+                    "groupingConfiguration": {
+                        "enabled": false,
+                        "reopenClosedIncident": false,
+                        "lookbackDuration": "PT5H",
+                        "matchingMethod": "AllEntities",
+                        "groupByEntities": [],
+                        "groupByAlertDetails": [],
+                        "groupByCustomDetails": []
+                    }
+                },
+                "eventGroupingSettings": {
+                    "aggregationKind": "AlertPerResult"
+                },
+                "alertDetailsOverride": {
+                    "alertDynamicProperties": []
+                },
+                "customDetails": null,
+                "entityMappings": [
+                    {
+                        "entityType": "Host",
+                        "fieldMappings": [
+                            {
+                                "identifier": "HostName",
+                                "columnName": "Computer"
+                            }
+                        ]
+                    },
+                    {
+                        "entityType": "Process",
+                        "fieldMappings": [
+                            {
+                                "identifier": "CommandLine",
+                                "columnName": "CommandLine"
+                            }
+                        ]
+                    }
+                ],
+                "sentinelEntitiesMappings": null,
+                "templateVersion": null
+            }
+        },
+        {
+            "id": "[concat(resourceId('Microsoft.OperationalInsights/workspaces/providers', parameters('workspace'), 'Microsoft.SecurityInsights'),'/alertRules/b7dd13d1-23b8-4eb1-b7c9-4645b001e1e0')]",
+            "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/b7dd13d1-23b8-4eb1-b7c9-4645b001e1e0')]",
+            "type": "Microsoft.OperationalInsights/workspaces/providers/alertRules",
+            "kind": "NRT",
+            "apiVersion": "2023-12-01-preview",
+            "properties": {
+                "displayName": "(NRT) Defender exclusion added (T1562.001)",
+                "description": "Alerts when a Microsoft Defender Antivirus exclusion (path, extension or process) is added, using Defender Operational Event 5007. Attackers add exclusions so their tools aren’t scanned (T1562.001). NRT rule: evaluates events by arrival time, so each event is checked once.",
+                "severity": "Medium",
+                "enabled": true,
+                "query": "WindowsEvent\r\n| where Channel == \"Microsoft-Windows-Windows Defender/Operational\"\r\n| where EventID == 5007\r\n| extend NewValue = tostring(EventData[\"New Value\"]),\r\n    OldValue = tostring(EventData[\"Old Value\"])\r\n| where NewValue contains @\"\\Exclusions\\\"\r\n| extend ExclusionType = extract(@\"\\\\Exclusions\\\\([^\\\\]+)\\\\\", 1, NewValue),\r\n    ExcludedItem = extract(@\"\\\\Exclusions\\\\[^\\\\]+\\\\(.+?) = \", 1, NewValue)\r\n| project TimeGenerated, Computer, ExclusionType, ExcludedItem, NewValue",
+                "suppressionDuration": "PT5H",
+                "suppressionEnabled": false,
+                "tactics": [
+                    "DefenseEvasion"
+                ],
+                "techniques": [
+                    "T1562"
+                ],
+                "subTechniques": [
+                    "T1562.001"
+                ],
+                "alertRuleTemplateName": null,
+                "incidentConfiguration": {
+                    "createIncident": true,
+                    "groupingConfiguration": {
+                        "enabled": false,
+                        "reopenClosedIncident": false,
+                        "lookbackDuration": "PT5H",
+                        "matchingMethod": "AllEntities",
+                        "groupByEntities": [],
+                        "groupByAlertDetails": [],
+                        "groupByCustomDetails": []
+                    }
+                },
+                "eventGroupingSettings": {
+                    "aggregationKind": "AlertPerResult"
+                },
+                "alertDetailsOverride": null,
+                "customDetails": null,
+                "entityMappings": [
+                    {
+                        "entityType": "Host",
+                        "fieldMappings": [
+                            {
+                                "identifier": "HostName",
+                                "columnName": "Computer"
+                            }
+                        ]
+                    }
+                ],
+                "sentinelEntitiesMappings": null,
+                "templateVersion": null
+            }
+        }
+    ]
+}

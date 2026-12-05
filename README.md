@@ -62,6 +62,8 @@ Delete `rg-sentinel-lab`. Every lab resource goes with it.
 
 All three are NRT rules, which Sentinel runs every minute on newly arrived events. Rules 1 and 2 started as scheduled rules and were moved to NRT after an investigation into duplicate alerts (November 16 notes). Rule 3 was built as NRT from the start.
 
+**Rules as code:** [all three rules as an ARM template](rules/sentinel-nrt-rules.json), exported from Sentinel. The workspace name is a parameter, so the rules can be redeployed to any Sentinel workspace, for example with `az deployment group create --resource-group <group> --template-file rules/sentinel-nrt-rules.json --parameters workspace=<workspace-name>`.
+
 **Rule 1 logic.** Alerts when either condition is true:
 - **A:** a commonly abused Windows tool (`cmd`, `powershell`, `rundll32`, `mshta`, `wscript`, `cscript`, `certutil`) runs under a different file name than the one built into the binary (Sysmon `OriginalFileName`).
 - **B:** a file named `lsass.exe` runs from anywhere other than `C:\Windows\System32`.
