@@ -4,7 +4,7 @@ Building and testing detections in Microsoft Sentinel, mapped to MITRE ATT&CK. F
 
 ## Results and lessons
 
-Three detections are live in Microsoft Sentinel, and each was tested with a harmless simulation of the attack it targets. All three run as near-real-time (NRT) rules and raised exactly one alert per test event.
+Three detections ran in Microsoft Sentinel from November to December 2026, and each was tested with a harmless simulation of the attack it targets. All three ran as near-real-time (NRT) rules and raised exactly one alert per test event. The lab was torn down on December 5, 2026; the rules are kept [as code](rules/sentinel-nrt-rules.json).
 
 | Rule | MITRE ATT&CK | Event to alert in testing |
 |---|---|---|
@@ -50,15 +50,15 @@ Collect Windows and Azure logs in Microsoft Sentinel, simulate attacker techniqu
 
 ## Teardown
 
-Delete `rg-sentinel-lab`. Every lab resource goes with it.
+**Torn down December 5, 2026.** I deleted the subscription-level export setting (`activity-to-sentinel-v2`) first, because it sits outside the resource group and wouldn't be removed with it. Then I deleted `rg-sentinel-lab`, which held every other lab resource: the VM with its disk, public IP and network, the workspace, Sentinel and the data collection rule. [Resources before deletion](screenshots/teardown-resources-before.png)
 
 ## Detections
 
 | Rule | MITRE ATT&CK | Data source | Rule type | Status |
 |---|---|---|---|---|
-| [Renamed system binary executed](kql/rule1-renamed-binaries.kql) | T1036.003, Masquerading: Rename System Utilities | Sysmon Event 1 | Near-real-time (NRT) | Live, tested |
-| [Defender exclusion added](kql/rule2-defender-exclusion-added.kql) | T1562.001, Impair Defenses: Disable or Modify Tools | Defender Operational Event 5007 | Near-real-time (NRT) | Live, tested |
-| [Diagnostic setting deleted](kql/rule3-diagnostic-setting-deleted.kql) | T1562.008, Impair Defenses: Disable or Modify Cloud Logs | Azure Activity log (`AzureActivity`) | Near-real-time (NRT) | Live, tested |
+| [Renamed system binary executed](kql/rule1-renamed-binaries.kql) | T1036.003, Masquerading: Rename System Utilities | Sysmon Event 1 | Near-real-time (NRT) | Tested |
+| [Defender exclusion added](kql/rule2-defender-exclusion-added.kql) | T1562.001, Impair Defenses: Disable or Modify Tools | Defender Operational Event 5007 | Near-real-time (NRT) | Tested |
+| [Diagnostic setting deleted](kql/rule3-diagnostic-setting-deleted.kql) | T1562.008, Impair Defenses: Disable or Modify Cloud Logs | Azure Activity log (`AzureActivity`) | Near-real-time (NRT) | Tested |
 
 All three are NRT rules, which Sentinel runs every minute on newly arrived events. Rules 1 and 2 started as scheduled rules and were moved to NRT after an investigation into duplicate alerts (November 16 notes). Rule 3 was built as NRT from the start.
 
@@ -95,7 +95,7 @@ Triage helper: [child processes of the flagged process](kql/triage-child-process
 - [x] Rule 3: diagnostic setting deleted (T1562.008)
 - [x] Pipe experiment and gap test: what happens when the subscription log export is deleted
 - [x] Writeup and lessons learned
-- [ ] Demo video, then teardown
+- [x] Teardown, December 5, 2026 (the demo video was skipped; this README and its screenshots carry the walkthrough)
 
 ## Lab notes
 
